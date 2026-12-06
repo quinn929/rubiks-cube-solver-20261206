@@ -9,19 +9,23 @@ Entry for `rubiks-cube-solver-01-run-20261206`.
 - `NOTICE`: Attribution notice
 
 ## Algorithm
-Uses min2phase two-phase solver with full pruning tables (`initFull()`) and a 450,000 total probe budget.
-Distributes probes evenly across 10 instances (minimum 30,000 per instance).
-First attempts 19-move solutions, falls back to 21 moves if needed.
-Then tries one shorter search (2,000-probe cap) on instances still at 19 moves, and finally spends a 250,000-probe depth-18 search on the stuck instance with the fewest probes (the cheapest phase-1 structure).
+Uses min2phase two-phase solver with full pruning tables (`initFull()`).
+Each cube first gets a depth-18 search with a 150,000-probe cap, which is
+enough for most 16-18 move scrambles; cubes that find nothing fall back to
+depth 19, 20, 21 and 22 at 30,000 probes each.
+Every answer that came back at 18 moves then gets a depth-17 finishing
+search with a 120,000-probe cap, cheapest first, so a shorter solution
+replaces the 18 when the search finds one.
 
 ## Determinism
 The search is controlled by probe count, not wall-clock time.
 Two runs produce identical output byte-for-byte.
 
 ## Performance
-- Total time: ~4 seconds on an Apple M4; ~33.5 seconds on a Colab Node 22 CPU (Xeon 2.2 GHz)
-- Memory: ~68 MB RSS (under 512 MB limit)
-- Score on practice set: 794,452 (vs baseline 585,405)
+- Practice set: 787,974 with 10/10 answered, 14.7 s of the 60 s wall
+- Eight independently drawn 10-cube sets: mean 817,791, range 795,710-856,621,
+  slowest set 14.7 s
+- Memory: ~70 MB RSS (under the 512 MB limit)
 
 ## License
 GNU General Public License v3.0 (GPL-3.0)
