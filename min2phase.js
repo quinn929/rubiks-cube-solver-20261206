@@ -949,23 +949,23 @@ var min2phase = (function() {
 	var PermSelfSym = [];
 	var Perm2CombP = [];
 	var PermInvEdgeSym = [];
-	var TwstMove = [];
-	var FlipMove = [];
-	var SliceMove = [];
-	var SliceConj = [];
-	var SliceTwstPrun = [];
-	var SliceFlipPrun = [];
-	var TwstFlipPrun = [];
+	var TwstMove = new Uint16Array(324 * 18);
+	var FlipMove = new Uint16Array(336 * 18);
+	var SliceMove = new Uint16Array(495 * 18);
+	var SliceConj = new Uint16Array(495 * 8);
+	var SliceTwstPrun = new Int32Array(((495 * 324) >> 3) + 2);
+	var SliceFlipPrun = new Int32Array(((495 * 336) >> 3) + 2);
+	var TwstFlipPrun = new Int32Array(((2048 * 324) >> 3) + 2);
 
 	//phase2
-	var CPermMove = [];
-	var EPermMove = [];
-	var MPermMove = [];
-	var MPermConj = [];
-	var CCombPMove = [];
-	var CCombPConj = [];
-	var MCPermPrun = [];
-	var EPermCCombPPrun = [];
+	var CPermMove = new Uint16Array(2768 * 10);
+	var EPermMove = new Uint16Array(2768 * 10);
+	var MPermMove = new Uint16Array(24 * 10);
+	var MPermConj = new Uint16Array(24 * 16);
+	var CCombPMove = new Uint16Array(140 * 10);
+	var CCombPConj = new Uint16Array(140 * 16);
+	var MCPermPrun = new Int32Array(((24 * 2768) >> 3) + 2);
+	var EPermCCombPPrun = new Int32Array(((140 * 2768) >> 3) + 2);
 
 	var TwstFlipPrunMax = 15;
 	var SliceTwstPrunMax = 15;
@@ -1378,6 +1378,13 @@ var min2phase = (function() {
 		}
 		return c2.toFaceCube();
 	}
+	function inverseFacelet(facelet) {
+		var cc = new CubieCube();
+		if (cc.fromFacelet(facelet) == -1) {
+			return null;
+		}
+		return new CubieCube().invFrom(cc).toFaceCube();
+	}
 
 	return {
 		Search: Search,
@@ -1386,6 +1393,8 @@ var min2phase = (function() {
 		},
 		randomCube: randomCube,
 		fromScramble: fromScramble,
+		inverseFacelet: inverseFacelet,
+		setP1: function(n) { MIN_P1LENGTH_PRE = n; },
 		initFull: function() {
 			PARTIAL_INIT_LEVEL = 0;
 			initPrunTables();

@@ -15,9 +15,11 @@ let budget = 450000;
 const answers: Record<string, string> = {};
 const lens: Record<string, number> = {};
 const probes: Record<string, number> = {};
+const facelets: Record<string, string> = {};
 
 ids.forEach((id, i) => {
   const facelet = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
+  facelets[id] = facelet;
   const left = ids.length - i;
   const per = Math.max(30000, Math.floor(budget / left));
   let sol = search.solution(facelet, 19, per);
@@ -32,8 +34,7 @@ ids.forEach((id, i) => {
 
 ids.forEach((id) => {
   if (lens[id] >= 19) {
-    const facelet = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
-    const alt = search.solution(facelet, lens[id] - 1, 2000);
+    const alt = search.solution(facelets[id], lens[id] - 1, 2000);
     if (!alt.startsWith('Error')) {
       const len = alt.trim().split(/\s+/).length;
       if (len < lens[id]) {
@@ -45,10 +46,20 @@ ids.forEach((id) => {
 });
 
 const stuck = ids.filter((id) => lens[id] >= 19).sort((a, b) => probes[a] - probes[b]);
-if (stuck.length > 0) {
-  const id = stuck[0];
-  const facelet = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
-  const alt = search.solution(facelet, 18, 250000);
+const picks: [string, number, number, boolean][] = [];
+if (stuck.length > 1) picks.push([stuck[stuck.length - 1], 12, 120000, false]);
+if (stuck.length > 1) picks.push([stuck[stuck.length - 2], 12, 285000, true]);
+
+const inverseMove = (move: string) =>
+  move[0] + (move.length === 1 ? "'" : move[1] === '2' ? '2' : '');
+const inverseSolution = (solution: string) =>
+  solution.trim().split(/\s+/).reverse().map(inverseMove).join(' ');
+
+for (const [id, p1, cap, useInverse] of picks) {
+  min2phase.setP1(p1);
+  const input = useInverse ? min2phase.inverseFacelet(facelets[id]) : facelets[id];
+  let alt = input ? search.solution(input, lens[id] - 1, cap) : 'Error';
+  if (useInverse && !alt.startsWith('Error')) alt = inverseSolution(alt);
   if (!alt.startsWith('Error')) {
     const len = alt.trim().split(/\s+/).length;
     if (len < lens[id]) {
