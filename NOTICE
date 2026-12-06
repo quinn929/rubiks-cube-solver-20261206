@@ -1,0 +1,8 @@
+This submission includes min2phase.js, a JavaScript port of Chen Shuang's
+min2phase solver (https://github.com/cs0x7f/min2phase), licensed under
+GNU General Public License v3.0 (GPL-3.0).
+
+Original work copyright (c) 2018 cs0x7f
+Port copyright (c) 2018-2024 various contributors
+
+The entry's own code (main.ts) is also licensed under GPL-3.0.
