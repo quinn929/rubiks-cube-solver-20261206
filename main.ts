@@ -47,8 +47,6 @@ ids.forEach((id) => {
 
 const stuck = ids.filter((id) => lens[id] >= 19).sort((a, b) => probes[a] - probes[b]);
 const picks: [string, number, number, boolean][] = [];
-if (stuck.length > 0) picks.push([stuck[0], 11, 210000, false]);
-if (stuck.length > 1) picks.push([stuck[stuck.length - 1], 12, 120000, false]);
 if (stuck.length > 1) picks.push([stuck[stuck.length - 2], 12, 285000, true]);
 
 const inverseMove = (move: string) =>
