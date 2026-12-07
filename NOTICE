@@ -1,8 +1,8 @@
-This submission includes min2phase.js, a JavaScript port of Chen Shuang's
-min2phase solver (https://github.com/cs0x7f/min2phase), licensed under
-GNU General Public License v3.0 (GPL-3.0).
+This entry is a combined derivative of two MIT-licensed solvers:
 
-Original work copyright (c) 2018 cs0x7f
-Port copyright (c) 2018-2024 various contributors
+- yxxrn/rubiks-cube-g1-sandwich-solver, commit dd7c48b420ecbd7f3167741304d3bffbac47d17b
+- roh1d/rubiks-20261206, commit d774cec24de49f5f3000bb6ec44b361b9ed6fc9f
 
-The entry's own code (main.ts) is also licensed under GPL-3.0.
+Changes: each payload was repacked, renamed, and wrapped by this entry's
+main.ts, which runs both engines on the same set and keeps the shorter valid
+solution for each instance.

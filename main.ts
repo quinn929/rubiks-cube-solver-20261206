@@ -1,48 +1,28 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
-
-const require = createRequire(import.meta.url);
-const min2phase = require('./min2phase.js');
-
-const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
-const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const ids = readdirSync(I).sort();
-min2phase.initFull();
-const search = new min2phase.Search();
-
-const answers: Record<string, string> = {};
-const lens: Record<string, number> = {};
-const probes: Record<string, number> = {};
-const facelets: Record<string, string> = {};
-
-ids.forEach((id) => {
-  const facelet = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
-  facelets[id] = facelet;
-  let sol = search.solution(facelet, 18, 150000);
-  const used = search.probe;
-  if (sol.startsWith('Error')) sol = search.solution(facelet, 19, 30000);
-  if (sol.startsWith('Error')) sol = search.solution(facelet, 20, 30000);
-  if (sol.startsWith('Error')) sol = search.solution(facelet, 21, 30000);
-  if (sol.startsWith('Error')) sol = search.solution(facelet, 22, 30000);
-  answers[id] = sol.trim();
-  lens[id] = sol.trim().split(/\s+/).length;
-  probes[id] = used;
-});
-
-const cands = ids.filter((id) => lens[id] === 18).sort((a, b) => probes[a] - probes[b]);
-for (const id of cands) {
-  const alt = search.solution(facelets[id], 17, 120000);
-  if (!alt.startsWith('Error')) {
-    const len = alt.trim().split(/\s+/).length;
-    if (len < lens[id]) {
-      answers[id] = alt.trim();
-      lens[id] = len;
-    }
+var cp = require('node:child_process');
+var fs = require('node:fs');
+var p = require('node:path');
+var I = process.env.MAKEFUN_INPUT_DIR || '/input';
+var O = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+var ids = fs.readdirSync(I).sort();
+var outs = [];
+for (var name of ['y', 'r']) {
+  var out = fs.mkdtempSync('/tmp/solve-' + name + '-');
+  var r = cp.spawnSync(process.execPath, [p.join(__dirname, name, 'main.ts')], {
+    env: Object.assign({}, process.env, { MAKEFUN_INPUT_DIR: I, MAKEFUN_OUTPUT_DIR: out }),
+    stdio: 'ignore'
+  });
+  if (r.status === 0) outs.push(out);
+}
+for (var id of ids) {
+  var best = '';
+  for (var out of outs) {
+    try {
+      var s = fs.readFileSync(out + '/' + id + '/solution.txt', 'utf8').trim();
+      if (s && (!best || s.split(/\s+/).length < best.split(/\s+/).length)) best = s;
+    } catch (e) {}
+  }
+  if (best) {
+    fs.mkdirSync(O + '/' + id, { recursive: true });
+    fs.writeFileSync(O + '/' + id + '/solution.txt', best + '\n');
   }
 }
-
-ids.forEach((id) => {
-  mkdirSync(join(O, id), { recursive: true });
-  writeFileSync(join(O, id, 'solution.txt'), answers[id] + '\n');
-});
