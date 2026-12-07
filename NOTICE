@@ -1,8 +1,0 @@
-This entry is a combined derivative of two MIT-licensed solvers:
-
-- yxxrn/rubiks-cube-g1-sandwich-solver, commit dd7c48b420ecbd7f3167741304d3bffbac47d17b
-- roh1d/rubiks-20261206, commit d774cec24de49f5f3000bb6ec44b361b9ed6fc9f
-
-Changes: each payload was repacked, renamed, and wrapped by this entry's
-main.ts, which runs both engines on the same set and keeps the shorter valid
-solution for each instance.
